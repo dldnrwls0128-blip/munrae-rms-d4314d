@@ -166,7 +166,7 @@ function openDetail(i){
   h+="<li><span>경쟁사 중앙값(보정) "+(f.comp_median_direct==null?"<span class='tag-a'>이 날은 직접 조회 없음 → 앞뒤 날짜로 보간</span>":"")+"</span><span class='eff'>"+won(f.comp_median_direct!=null?f.comp_median_direct:f.anchor)+"</span></li>";
   h+="<li><span>시장 기준가 (A 기준, 면적·취사 보정)</span><span class='eff'>"+won(f.anchor)+"</span></li>";
   if(f.comp_min_norm!=null)h+="<li><span>시장 최저(보정)</span><span class='eff'>"+won(f.comp_min_norm)+"</span></li>";
-  h+="<li><span>참고한 경쟁사</span><span class='eff'>직접 "+f.n_direct+" · 보간 "+f.n_interp+"곳</span></li></ul>";
+  h+="<li><span>참고한 경쟁사</span><span class='eff'>직접 "+f.n_direct+" · 보간 "+f.n_interp+(f.n_soldout?" · 품절 "+f.n_soldout:"")+"곳</span></li></ul>";
   // 이유
   h+="<h3>가격이 이렇게 나온 이유</h3><ul class='why'>";
   function li(txt,m){h+="<li><span>"+txt+'</span><span class="eff '+cls(m)+'">'+pct(m)+"</span></li>"}
