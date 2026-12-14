@@ -205,7 +205,7 @@ function renderPlan(){
   if(D.domestic&&D.domestic.overall&&D.domestic.overall.n){var O=D.domestic.overall;
     h+='<div class="card"><h3>국내 플랫폼 교차검증 (야놀자)</h3><div class="note">같은 숙소·같은 날짜의 야놀자 정가 ÷ Booking 가격 (비교 '+O.n+'건): 중앙값 <b>'+(O.median_gap_pct>0?"+":"")+O.median_gap_pct+'%</b>, ±10% 이내 '+O.within_10pct+'건. <b>참고 열</b>로만 쓰고 시장 기준가에는 반영하지 않았어요.</div><table><tr><th>숙소</th><th>비교</th><th>중앙 차이</th></tr>';
     (D.domestic.per_comp||[]).forEach(function(p){h+="<tr><td>"+esc(p.name.replace(/\(.*\)/,""))+"</td><td>"+p.n_both+"/"+p.n_dates+"</td><td>"+(p.median_gap_pct==null?(p.n_soldout_yanolja?"야놀자 판매 안 함":"–"):(p.median_gap_pct>0?"+":"")+p.median_gap_pct+"%")+"</td></tr>"});
-    h+='</table><div class="note">'+esc((D.domestic.blocked||[]).join(" · "))+'. 네이버 호텔은 공개 가격을 확인하지 못했어요.</div></div>';
+    h+='</table><div class="note">'+esc((D.domestic.blocked||[]).join(" · "))+'. 네이버 호텔은 이번에 확인하지 않았어요.</div></div>';
   }
   h+='<div class="card"><h3>자료 출처</h3><div class="note">';
   (D.sources||[]).forEach(function(s){h+=(s.status==="ok"?"✅ ":s.status==="none"?"➖ ":"⚠️ ")+esc(s.name)+" — "+esc(s.detail)+"<br>"});
