@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2742">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="문래 추천가">
+<title>문래 객실 추천가</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="title">호텔 디 아르떼 문래 · 객실 추천가</div>
+  <div class="upd" id="upd">불러오는 중…</div>
+  <div class="warn" id="warn" hidden></div>
+</header>
+<main id="view-cal">
+  <section class="today" id="today"></section>
+  <nav class="tabs" id="typetabs"></nav>
+  <div class="monthbar">
+    <button id="prev" aria-label="이전 달">‹</button>
+    <div id="monthlabel"></div>
+    <button id="next" aria-label="다음 달">›</button>
+  </div>
+  <div class="dow"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+  <div class="grid" id="grid"></div>
+  <div class="legend" id="legend"></div>
+</main>
+<main id="view-plan" hidden></main>
+<nav class="bottom">
+  <button data-v="cal" class="on">📅 달력</button>
+  <button data-v="plan">💼 월요금·인력</button>
+</nav>
+<div class="sheet-bg" id="sheetbg" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
