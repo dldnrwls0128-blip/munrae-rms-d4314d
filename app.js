@@ -70,9 +70,11 @@ function renderToday(){
   sub+="경쟁사 중앙값 "+won(cm)+(f.comp_median_direct==null?" (보간)":"");
   if(f.holiday)sub+=' <span class="pill hol">'+esc(holName(f.holiday))+"</span>";
   if(f.events)sub+=' <span class="pill ev">행사</span>';
+  if(msN(i)>=2)sub+=' <span class="pill ms">최소 2박 권장</span>';
   h+='<div class="sub">'+sub+"</div>";
   s.innerHTML=h;s.onclick=function(){openDetail(i)};
 }
+function msN(i){return (D.min_stay&&D.min_stay[i])||1}
 function holName(h){return h.indexOf("전날:")===0?h.slice(3)+" 전날":h}
 function range(T){var mn=Infinity,mx=-Infinity;T.prices.forEach(function(p){if(p<mn)mn=p;if(p>mx)mx=p});return [mn,mx]}
 function renderCal(){
@@ -97,7 +99,7 @@ function renderCal(){
     if(i===todayIdx)c.className+=" today";
     var lm=TYPES.some(function(x){return typeById(x.id).lm[i]});
     if(lm)c.className+=" lm";
-    var dots="";if(f.holiday)dots+='<i class="h"></i>';if(f.events)dots+='<i class="e"></i>';
+    var dots="";if(msN(i)>=2)dots+='<b class="ms2">2박</b>';if(f.holiday)dots+='<i class="h"></i>';if(f.events)dots+='<i class="e"></i>';
     var h='<div class="dn"><span>'+d+'</span><span class="dots">'+dots+"</span></div>";
     if(tab==="all"){
       TYPES.forEach(function(x){h+='<div class="p c'+x.k+'"><em>'+x.name+"</em>"+man(typeById(x.id).prices[i])+"</div>"});
@@ -111,7 +113,7 @@ function renderCal(){
 }
 function renderLegend(){
   $("#legend").innerHTML='가격 단위: 만원 (예: 12.2 = 122,000원). 칸 색이 진할수록 비싼 날이에요.<br>'+
-  '<span class="dot" style="background:var(--hol)"></span>공휴일·전날 &nbsp; <span class="dot" style="background:var(--ev)"></span>근처 공연·행사 &nbsp; <span style="border:1.5px dashed #f97316;display:inline-block;width:12px;height:9px;vertical-align:-1px;border-radius:2px"></span> 막판가 적용일<br>'+
+  '<span class="dot" style="background:var(--hol)"></span>공휴일·전날 &nbsp; <span class="dot" style="background:var(--ev)"></span>근처 공연·행사 &nbsp; <span style="border:1.5px dashed #f97316;display:inline-block;width:12px;height:9px;vertical-align:-1px;border-radius:2px"></span> 막판가 적용일 &nbsp; <b class="ms2">2박</b> 최소 2박 권장일(가정)<br>'+
   '<b class="cA">A</b> A1·A2(A3 포함) · <b class="cB">B</b> 트윈 · <b class="cC">C</b> 퀸+발코니 · <b class="cD">D</b> D1·D2 킹<br>'+
   '모든 가격은 추천가 프로그램 계산값이며, 오픈 전이라 자체 예약 데이터는 반영되지 않았어요 (가정 포함).';
 }
@@ -125,6 +127,7 @@ function openDetail(i){
   var h='<button class="x" id="xx">✕</button><h2>'+(+a[1])+"월 "+(+a[2])+"일 ("+DOWK[dw]+") <span style='font-size:13px;color:var(--mut);font-weight:600'>"+dayKind(i)+"</span></h2>";
   var pills="";if(f.holiday)pills+='<span class="pill hol">'+esc(holName(f.holiday))+"</span>";if(f.events)pills+='<span class="pill ev">공연·행사</span>';
   var anyLm=TYPES.some(function(x){return typeById(x.id).lm[i]});if(anyLm)pills+='<span class="pill lm">막판가 적용일</span>';
+  if(msN(i)>=2)pills+='<span class="pill ms">최소 2박 권장</span>';
   if(i<todayIdx)pills+='<span class="pill">지난 날짜</span>';
   if(pills)h+="<div>"+pills+"</div>";
   // 가격표
@@ -137,6 +140,9 @@ function openDetail(i){
     var nm=T.id==="A1A2"?"A (A1·A2·A3)":T.id==="D1"?(r.merged?"D (D1·D2)":"D1"):T.id==="D2"?"D2":T.id;
     h+='<tr><td class="c'+k+'"><b>'+nm+'</b></td><td class="big c'+k+'">'+won(T.prices[i])+(T.lm[i]?"<small>막판가 · 정상가 "+won(T.regular[i])+"</small>":"")+'</td><td class="lmp">'+won(T.lm_price?T.lm_price[i]:T.prices[i])+"</td><td>"+won(T.floor_regular)+'</td><td class="mut">'+won(T.floor_variable)+"</td></tr>"});
   h+='</table><div class="note"><b>당일·전날 남으면</b> = 그날 방이 안 팔리고 남았을 때 실제로 내릴 가격이에요(경쟁사 중앙값 −7%와 정상가 −10% 중 낮은 값, 시장 최저가 아래로는 안 내림). 오늘·내일 날짜에만 실제 적용돼요. <b>정상 판매 최저가</b> = 평소 판매 시 최저 가격.</div><div class="note mut">손해 마지노선: 이 아래로 팔면 변동비도 못 건져요. 고정비(인건비·임대료)는 미포함. 실제로 이 가격에 팔지 않아요.</div>';
+  // 최소숙박
+  var mw=(D.min_stay_why&&D.min_stay_why[i])||"";
+  h+="<h3>최소 숙박 추천 <span class='tag-a'>가정</span></h3><div class='note'><b>"+(msN(i)>=2?"최소 2박":"최소 1박")+"</b>"+(mw?" — 이유: "+esc(mw):" — 평소 날이라 제한 없음")+".<br>금·토·공휴일 전날·큰 공연일처럼 방이 잘 팔리는 날은 1박짜리가 연박 손님 자리를 쪼개므로 2박으로 받는 걸 권장해요. 기준은 설정 파일에서 바꿀 수 있고, 오늘·내일은 남은 방을 팔려고 1박을 허용해요.</div>";
   // 경쟁사
   h+="<h3>경쟁사 (Booking.com 공개가)</h3><ul class='why'>";
   h+="<li><span>경쟁사 중앙값(보정) "+(f.comp_median_direct==null?"<span class='tag-a'>이 날은 직접 조회 없음 → 앞뒤 날짜로 보간</span>":"")+"</span><span class='eff'>"+won(f.comp_median_direct!=null?f.comp_median_direct:f.anchor)+"</span></li>";
@@ -182,10 +188,25 @@ function renderPlan(){
   h+='<div class="card"><h3>청소 인력·비용 시뮬레이션 <span class="tag-a">가정</span></h3><div class="seg">';
   occs.forEach(function(o){h+='<button data-o="'+o+'" class="'+(o===occSel?"on":"")+'">점유율 '+Math.round(o*100)+"%</button>"});
   h+="</div>";
-  S.results.filter(function(r){return r.occupancy===occSel}).forEach(function(r){
-    h+='<div class="sc"><b>'+esc(r.label)+'</b><div class="m"><span>월 청소비 <b>'+manw(r.cleaning_cost)+'</b></span><span>월 남는 돈 <b>'+manw(r.contribution)+'</b></span><span>하루 퇴실 청소 <b>'+r.turnovers_day_avg+'실</b></span><span>도우미 필요일 <b>'+r.helper_days+'일</b></span></div></div>'});
+  S.results.filter(function(r){return r.occupancy===occSel&&(r.weekday_short_occ_factor==null||r.weekday_short_occ_factor===1)}).forEach(function(r){
+    h+='<div class="sc"><b>'+esc(r.label)+'</b><div class="m"><span>월 청소비 <b>'+manw(r.cleaning_cost)+'</b></span><span>월 남는 돈 <b>'+manw(r.contribution)+'</b></span><span>하루 퇴실 청소 <b>'+r.turnovers_day_avg+'실</b></span><span>하루 최대 퇴실 <b>'+(r.turnovers_day_peak!=null?r.turnovers_day_peak:"–")+'실</b></span><span>도우미 필요일 <b>'+r.helper_days+'일</b></span><span>방 판매 <b>'+r.room_nights+'박</b></span></div></div>'});
   h+='<div class="note">남는 돈 = 매출 − OTA 수수료 − 변동비 − 청소비 (임대료 등 다른 고정비 제외). 4대보험 약 10%는 별도(<b>추정</b>)예요.<br>';
   h+="가정값: 부부팀 월 "+manw(A.couple_monthly)+" · 파트타이머 월 "+manw(A.part_timer_monthly)+" · 도우미 일당 "+won(A.helper_rate_per_day)+" · 1인 하루 "+A.rooms_per_person_day+"실 처리 · 법인 비중 "+Math.round((A.corporate_share||0)*100)+"% · OTA 수수료 "+Math.round((A.ota_short||0)*100)+"%.</div></div>";
+  var WS=(S.weekday_sensitivity||[]).filter(function(r){return r.occupancy===occSel});
+  if(WS.length){
+    h+='<div class="card"><h3>평일 단기 점유가 낮으면? <span class="tag-a">가정</span></h3><div class="note">법인 월세(c)는 평일에도 방이 차지만, 최소숙박 없는 전략(d·e)은 평일 단기 점유가 기본보다 낮을 수 있어요. 일~목 점유를 기본의 100/85/70%로 가정해 비교한 월 <b>남는 돈</b>(만원)이에요.</div><table><tr><th>평일 점유</th><th>(c) 법인+3박</th><th>(d) 최소숙박 없음</th><th>(e) 성수 2박</th></tr>';
+    var fs=[];WS.forEach(function(r){if(fs.indexOf(r.weekday_short_occ_factor)<0)fs.push(r.weekday_short_occ_factor)});fs.sort(function(a,b){return b-a});
+    fs.forEach(function(fv){h+="<tr><td><b>기본의 "+Math.round(fv*100)+"%</b></td>";["c","d","e"].forEach(function(sc){var r=WS.filter(function(x){return x.scenario===sc&&x.weekday_short_occ_factor===fv})[0];h+="<td>"+(r?manw(r.contribution):"–")+"</td>"});h+="</tr>"});
+    h+='</table><div class="note">평일 단기 점유가 기본의 약 70%까지 떨어지면 (c)와 (d)·(e)가 비슷해져요.</div></div>';
+  }
+  if(D.longstay&&D.longstay.summary){var L=D.longstay.summary;
+    h+='<div class="card"><h3>장기체류 시세 비교 (삼삼엠투 공개 매물)</h3><div class="note">영등포구 오피스텔·원룸 '+L.n+'건의 월 환산(임대료+관리비+청소비)이에요. <b>참고용</b>이고 일일 추천가에는 연결하지 않았어요.</div><table><tr><th>구분</th><th>월 환산</th></tr><tr><td>중앙값</td><td><b>'+manw(L.median)+'</b></td></tr><tr><td>하위 25% ~ 상위 25%</td><td>'+manw(L.p25)+" ~ "+manw(L.p75)+'</td></tr><tr><td>최저 ~ 최고</td><td>'+manw(L.min)+" ~ "+manw(L.max)+'</td></tr></table><div class="note">우리 법인 월 제안가(A 270 / B 280 / C 290 / D 300만원)는 이 중앙값보다 약 '+(L.vs_corporate&&L.vs_corporate.A1A2?L.vs_corporate.A1A2.pct:"?")+"~"+(L.vs_corporate&&L.vs_corporate.D1?L.vs_corporate.D1.pct:"?")+'% 높아요. 호텔은 청소·린넨·공과금이 포함되는 점을 감안해 판단하세요. '+esc((D.longstay.blocked||[]).join(", "))+'은 접근이 막혀 수집하지 못했어요.</div></div>';
+  }
+  if(D.domestic&&D.domestic.overall&&D.domestic.overall.n){var O=D.domestic.overall;
+    h+='<div class="card"><h3>국내 플랫폼 교차검증 (야놀자)</h3><div class="note">같은 숙소·같은 날짜의 야놀자 정가 ÷ Booking 가격 (비교 '+O.n+'건): 중앙값 <b>'+(O.median_gap_pct>0?"+":"")+O.median_gap_pct+'%</b>, ±10% 이내 '+O.within_10pct+'건. <b>참고 열</b>로만 쓰고 시장 기준가에는 반영하지 않았어요.</div><table><tr><th>숙소</th><th>비교</th><th>중앙 차이</th></tr>';
+    (D.domestic.per_comp||[]).forEach(function(p){h+="<tr><td>"+esc(p.name.replace(/\(.*\)/,""))+"</td><td>"+p.n_both+"/"+p.n_dates+"</td><td>"+(p.median_gap_pct==null?(p.n_soldout_yanolja?"야놀자 판매 안 함":"–"):(p.median_gap_pct>0?"+":"")+p.median_gap_pct+"%")+"</td></tr>"});
+    h+='</table><div class="note">'+esc((D.domestic.blocked||[]).join(" · "))+'. 네이버 호텔은 공개 가격을 확인하지 못했어요.</div></div>';
+  }
   h+='<div class="card"><h3>자료 출처</h3><div class="note">';
   (D.sources||[]).forEach(function(s){h+=(s.status==="ok"?"✅ ":s.status==="none"?"➖ ":"⚠️ ")+esc(s.name)+" — "+esc(s.detail)+"<br>"});
   h+="</div></div>";
