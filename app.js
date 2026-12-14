@@ -135,7 +135,7 @@ function openDetail(i){
     var r={T:T,key:key};seen[T.id]=r;rows.push(r)});
   rows.forEach(function(r){var T=r.T,k=(T.id==="A1A2"?"A":T.id==="B"?"B":T.id==="C"?"C":"D");
     var nm=T.id==="A1A2"?"A (A1·A2·A3)":T.id==="D1"?(r.merged?"D (D1·D2)":"D1"):T.id==="D2"?"D2":T.id;
-    h+='<tr><td class="c'+k+'"><b>'+nm+'</b></td><td class="big c'+k+'">'+won(T.prices[i])+(T.lm[i]?"<small>막판가 · 정상가 "+won(T.regular[i])+"</small>":"")+"</td><td class="lmp">"+won(T.lm_price?T.lm_price[i]:T.prices[i])+"</td><td>"+won(T.floor_regular)+'</td><td class="mut">'+won(T.floor_variable)+"</td></tr>"});
+    h+='<tr><td class="c'+k+'"><b>'+nm+'</b></td><td class="big c'+k+'">'+won(T.prices[i])+(T.lm[i]?"<small>막판가 · 정상가 "+won(T.regular[i])+"</small>":"")+'</td><td class="lmp">'+won(T.lm_price?T.lm_price[i]:T.prices[i])+"</td><td>"+won(T.floor_regular)+'</td><td class="mut">'+won(T.floor_variable)+"</td></tr>"});
   h+='</table><div class="note"><b>당일·전날 남으면</b> = 그날 방이 안 팔리고 남았을 때 실제로 내릴 가격이에요(경쟁사 중앙값 −7%와 정상가 −10% 중 낮은 값, 시장 최저가 아래로는 안 내림). 오늘·내일 날짜에만 실제 적용돼요. <b>정상 판매 최저가</b> = 평소 판매 시 최저 가격.</div><div class="note mut">손해 마지노선: 이 아래로 팔면 변동비도 못 건져요. 고정비(인건비·임대료)는 미포함. 실제로 이 가격에 팔지 않아요.</div>';
   // 경쟁사
   h+="<h3>경쟁사 (Booking.com 공개가)</h3><ul class='why'>";
