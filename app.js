@@ -65,7 +65,7 @@ function renderToday(){
   h+="</div>";
   var A=typeById("A1A2");
   var sub="";
-  if(lm)sub+='<span class="pill lm">막판가 적용</span> A 정상가 '+won(A.regular[i])+" · ";
+  if(lm)sub+='<span class="pill lm">막판가 적용</span> A 막판 전 가격 '+won(A.regular[i])+" · ";
   var cm=f.comp_median_direct!=null?f.comp_median_direct:f.anchor;
   sub+="경쟁사 중앙값 "+won(cm)+(f.comp_median_direct==null?" (보간)":"");
   if(f.holiday)sub+=' <span class="pill hol">'+esc(holName(f.holiday))+"</span>";
@@ -138,8 +138,26 @@ function openDetail(i){
     var r={T:T,key:key};seen[T.id]=r;rows.push(r)});
   rows.forEach(function(r){var T=r.T,k=(T.id==="A1A2"?"A":T.id==="B"?"B":T.id==="C"?"C":"D");
     var nm=T.id==="A1A2"?"A (A1·A2·A3)":T.id==="D1"?(r.merged?"D (D1·D2)":"D1"):T.id==="D2"?"D2":T.id;
-    h+='<tr><td class="c'+k+'"><b>'+nm+'</b></td><td class="big c'+k+'">'+won(T.prices[i])+(T.lm[i]?"<small>막판가 · 정상가 "+won(T.regular[i])+"</small>":"")+'</td><td class="lmp">'+won(T.lm_price?T.lm_price[i]:T.prices[i])+"</td><td>"+won(T.floor_regular)+'</td><td class="mut">'+won(T.floor_variable)+"</td></tr>"});
-  h+='</table><div class="note"><b>당일·전날 남으면</b> = 그날 방이 안 팔리고 남았을 때 실제로 내릴 가격이에요(경쟁사 중앙값 −7%와 정상가 −10% 중 낮은 값, 시장 최저가 아래로는 안 내림). 오늘·내일 날짜에만 실제 적용돼요. <b>정상 판매 최저가</b> = 평소 판매 시 최저 가격.</div><div class="note mut">손해 마지노선: 이 아래로 팔면 변동비도 못 건져요. 고정비(인건비·임대료)는 미포함. 실제로 이 가격에 팔지 않아요.</div>';
+    h+='<tr><td class="c'+k+'"><b>'+nm+'</b></td><td class="big c'+k+'">'+won(T.prices[i])+(T.lm[i]?"<small>막판가 · 막판 전 가격 "+won(T.regular[i])+"</small>":"")+'</td><td class="lmp">'+won(T.lm_price?T.lm_price[i]:T.prices[i])+"</td><td>"+won(T.floor_regular)+'</td><td class="mut">'+won(T.floor_variable)+"</td></tr>"});
+  h+='</table><div class="note"><b>당일·전날 남으면</b> = 그날 방이 안 팔리고 남았을 때 실제로 내릴 가격이에요(경쟁사 중앙값 −7%와 막판 전 가격 −10% 중 낮은 값, 시장 최저가 아래로는 안 내림). 오늘·내일 날짜에만 실제 적용돼요. <b>정상 판매 최저가</b> = 평소 판매 시 최저 가격.</div><div class="note mut">손해 마지노선: 이 아래로 팔면 변동비도 못 건져요. 고정비(인건비·임대료)는 미포함. 실제로 이 가격에 팔지 않아요.</div>';
+  // OTA 입력 정상가
+  if(D.ota_rule&&typeById("A1A2").ota_list&&typeById("A1A2").ota_list.length){
+    var R=D.ota_rule,fo=Math.round(R.flag_over_market*100);
+    h+="<h3>OTA 입력 정상가 <span class='tag-a'>가정</span></h3><table><tr><th>타입</th><th>최종 판매가<br>(추천가)</th><th>입력 정상가<br>프로모션 "+Math.round(R.promo_pct*100)+"%</th><th>입력 정상가<br>오픈특가 "+Math.round(R.open_promo_pct*100)+"% <span class='tag-a'>제안</span></th></tr>";
+    var o2=[],sn2={};
+    D.types.forEach(function(T){var key=T.prices[i]+"|"+T.ota_list[i]+"|"+T.ota_list_open[i]+"|"+T.market_ref[i];
+      if(T.id==="D2"&&sn2["D1"]&&sn2["D1"].key===key){sn2["D1"].merged=true;return}
+      var r2={T:T,key:key};sn2[T.id]=r2;o2.push(r2)});
+    var flags=[];
+    o2.forEach(function(r2){var T=r2.T,k=(T.id==="A1A2"?"A":T.id==="B"?"B":T.id==="C"?"C":"D");
+      var nm=T.id==="A1A2"?"A":T.id==="D1"?(r2.merged?"D (D1·D2)":"D1"):T.id==="D2"?"D2":T.id;
+      var g1=T.ota_list[i]/T.market_ref[i]-1,g2=T.ota_list_open[i]/T.market_ref[i]-1;
+      function gs(g){var v=Math.round(g*100);var bad=g>R.flag_over_market;return '<small class="'+(bad?"warnr":"mut")+'">시장 '+(v>0?"+":"")+v+"%"+(bad?" ⚠":"")+"</small>"}
+      if(g1>R.flag_over_market)flags.push(nm+" "+Math.round(g1*100)+"%");
+      h+='<tr><td class="c'+k+'"><b>'+nm+'</b></td><td class="big c'+k+'">'+won(T.prices[i])+'</td><td><b>'+won(T.ota_list[i])+"</b><br>"+gs(g1)+"</td><td><b>"+won(T.ota_list_open[i])+"</b><br>"+gs(g2)+"</td></tr>"});
+    h+='</table><div class="note">OTA에는 <b>입력 정상가</b>를 올리고 공식 프로모션(모바일가·회원 할인·얼리버드·연박·오픈특가)을 합쳐 위 %만큼 걸면 최종 판매가가 추천가가 돼요. 정상가를 부풀렸다 깎는 게 아니라 표시광고 위험을 줄이는 방식이에요. 입력 정상가 = 추천가 ÷ (1 − 프로모션%), 1,000원 올림. 프로모션 %는 <b>가정</b>(기본 '+Math.round(R.promo_pct*100)+'%), 오픈특가 '+Math.round(R.open_promo_pct*100)+'%는 <b>제안</b>이에요. "시장"은 이 정상가가 경쟁사 보정 시장 기준가(타입 보정)보다 몇 % 높은지예요.</div>';
+    if(flags.length)h+='<div class="note flagbox"><b>검토 의견</b>: 이 날은 입력 정상가가 시장 기준가보다 '+fo+'% 넘게 높아요('+flags.join(", ")+'). 정상가가 경쟁사보다 튀면 노출·전환에 불리할 수 있어 프로모션 %를 줄이거나 가격을 다시 검토해 보세요. (기준 '+fo+'%는 <b>가정</b>)</div>';
+  }
   // 최소숙박
   var mw=(D.min_stay_why&&D.min_stay_why[i])||"";
   h+="<h3>최소 숙박 추천 <span class='tag-a'>가정</span></h3><div class='note'><b>"+(msN(i)>=2?"최소 2박":"최소 1박")+"</b>"+(mw?" — 이유: "+esc(mw):" — 평소 날이라 제한 없음")+".<br>금·토·공휴일 전날·큰 공연일처럼 방이 잘 팔리는 날은 1박짜리가 연박 손님 자리를 쪼개므로 2박으로 받는 걸 권장해요. 기준은 설정 파일에서 바꿀 수 있고, 오늘·내일은 남은 방을 팔려고 1박을 허용해요.</div>";
@@ -163,9 +181,9 @@ function openDetail(i){
   h+="<li><span>자체 점유율 반영</span><span class='eff zero'>없음 (오픈 전)</span></li></ul>";
   h+="<div class='note'>위 %는 추천가 프로그램이 경쟁사 가격과 겹치지 않도록 줄여서 실제 반영한 값이에요. 요일·공휴일·계절·행사 계수는 모두 <b>가정</b>값이고 운영 데이터가 쌓이면 조정해요.</div>";
   // 계산식
-  h+="<h3>계산 (정상가, 반올림 전 추정)</h3><div class='note'>";
+  h+="<h3>계산 (막판 전 가격, 반올림 전 추정)</h3><div class='note'>";
   TYPES.forEach(function(x){var T=typeById(x.id);
-    h+="<b class='c"+x.k+"'>"+x.name+"</b> "+won(f.anchor)+" × 타입 "+T.type_factor+" × 오픈 "+D.settings.launch_factor+" × 수요 "+f.demand_mult+" ≈ "+won(f.anchor*T.type_factor*D.settings.launch_factor*f.demand_mult)+" → 정상가 "+won(T.regular[i])+"<br>"});
+    h+="<b class='c"+x.k+"'>"+x.name+"</b> "+won(f.anchor)+" × 타입 "+T.type_factor+" × 오픈 "+D.settings.launch_factor+" × 수요 "+f.demand_mult+" ≈ "+won(f.anchor*T.type_factor*D.settings.launch_factor*f.demand_mult)+" → 막판 전 가격 "+won(T.regular[i])+"<br>"});
   h+="타입 계수(B +3%, C +6%, D +10%)도 <b>가정</b>이에요.</div>";
   var s=$("#sheet");s.innerHTML=h;s.hidden=false;$("#sheetbg").hidden=false;s.scrollTop=0;
   $("#xx").onclick=closeSheet;

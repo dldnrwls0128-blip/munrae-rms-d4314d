@@ -83,3 +83,6 @@ td small{display:block;font-size:10.5px;color:var(--mut);font-weight:500}
 
 .ms2{display:inline-block;background:#7c3aed;color:#fff;border-radius:4px;font-size:9px;font-weight:800;padding:0 3px;margin-right:2px;line-height:13px;vertical-align:1px}
 .pill.ms{background:#ede9fe;color:#6d28d9}
+
+.warnr{color:#b91c1c;font-weight:700;font-size:11px}small.mut{font-size:11px}
+.flagbox{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:6px 8px;margin-top:6px}
