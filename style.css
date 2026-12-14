@@ -77,3 +77,5 @@ td small{display:block;font-size:10.5px;color:var(--mut);font-weight:500}
 .sc .m{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;color:var(--mut);font-size:12.5px}
 .sc .m span b{display:inline;color:var(--ink)}
 .tag-a{font-size:10.5px;color:#b45309;background:#fef3c7;border-radius:6px;padding:0 4px;margin-left:3px}
+
+.mut{color:var(--mut);font-size:11px;font-weight:500}td.mut{font-size:12px}th.mut{font-size:10px}.note.mut{margin-top:4px}td.lmp{font-weight:700;color:#c2410c}

@@ -65,7 +65,7 @@ function renderToday(){
   h+="</div>";
   var A=typeById("A1A2");
   var sub="";
-  if(lm)sub+='<span class="pill lm">막판가 적용</span> A 정상가 '+won(A.regular[i])+" · 막판 하한 "+won(A.floor_variable)+" · ";
+  if(lm)sub+='<span class="pill lm">막판가 적용</span> A 정상가 '+won(A.regular[i])+" · ";
   var cm=f.comp_median_direct!=null?f.comp_median_direct:f.anchor;
   sub+="경쟁사 중앙값 "+won(cm)+(f.comp_median_direct==null?" (보간)":"");
   if(f.holiday)sub+=' <span class="pill hol">'+esc(holName(f.holiday))+"</span>";
@@ -113,7 +113,7 @@ function renderLegend(){
   $("#legend").innerHTML='가격 단위: 만원 (예: 12.2 = 122,000원). 칸 색이 진할수록 비싼 날이에요.<br>'+
   '<span class="dot" style="background:var(--hol)"></span>공휴일·전날 &nbsp; <span class="dot" style="background:var(--ev)"></span>근처 공연·행사 &nbsp; <span style="border:1.5px dashed #f97316;display:inline-block;width:12px;height:9px;vertical-align:-1px;border-radius:2px"></span> 막판가 적용일<br>'+
   '<b class="cA">A</b> A1·A2(A3 포함) · <b class="cB">B</b> 트윈 · <b class="cC">C</b> 퀸+발코니 · <b class="cD">D</b> D1·D2 킹<br>'+
-  '모든 가격은 RMS 계산값이며, 오픈 전이라 자체 예약 데이터는 반영되지 않았어요 (가정 포함).';
+  '모든 가격은 추천가 프로그램 계산값이며, 오픈 전이라 자체 예약 데이터는 반영되지 않았어요 (가정 포함).';
 }
 function venueText(ev){
   return ev.split(" / ").map(function(s){
@@ -128,19 +128,19 @@ function openDetail(i){
   if(i<todayIdx)pills+='<span class="pill">지난 날짜</span>';
   if(pills)h+="<div>"+pills+"</div>";
   // 가격표
-  h+='<h3>타입별 추천가</h3><table><tr><th>타입</th><th>추천가</th><th>막판 하한</th><th>정상 하한</th></tr>';
+  h+='<h3>타입별 추천가</h3><table><tr><th>타입</th><th>추천가</th><th>당일·전날<br>남으면</th><th>정상 판매<br>최저가</th><th class="mut">손해 마지노선<br>(참고)</th></tr>';
   var rows=[],seen={};
-  D.types.forEach(function(T){var key=T.prices[i]+"|"+T.regular[i]+"|"+T.floor_variable+"|"+T.floor_regular+"|"+T.type_factor;
+  D.types.forEach(function(T){var key=T.prices[i]+"|"+T.regular[i]+"|"+T.floor_variable+"|"+T.floor_regular+"|"+T.type_factor+"|"+(T.lm_price?T.lm_price[i]:"");
     if(T.id==="D2"&&seen["D1"]&&seen["D1"].key===key){seen["D1"].merged=true;return}
     var r={T:T,key:key};seen[T.id]=r;rows.push(r)});
   rows.forEach(function(r){var T=r.T,k=(T.id==="A1A2"?"A":T.id==="B"?"B":T.id==="C"?"C":"D");
     var nm=T.id==="A1A2"?"A (A1·A2·A3)":T.id==="D1"?(r.merged?"D (D1·D2)":"D1"):T.id==="D2"?"D2":T.id;
-    h+='<tr><td class="c'+k+'"><b>'+nm+'</b></td><td class="big c'+k+'">'+won(T.prices[i])+(T.lm[i]?"<small>막판가 · 정상가 "+won(T.regular[i])+"</small>":"")+"</td><td>"+won(T.floor_variable)+"</td><td>"+won(T.floor_regular)+"</td></tr>"});
-  h+='</table><div class="note">막판 하한 = 변동비(린넨·어메니티·전기수도) 기준 최소가, 정상 하한 = 정상 판매 시 최소가. 막판가는 오늘·내일만 적용돼요.</div>';
+    h+='<tr><td class="c'+k+'"><b>'+nm+'</b></td><td class="big c'+k+'">'+won(T.prices[i])+(T.lm[i]?"<small>막판가 · 정상가 "+won(T.regular[i])+"</small>":"")+"</td><td class="lmp">"+won(T.lm_price?T.lm_price[i]:T.prices[i])+"</td><td>"+won(T.floor_regular)+'</td><td class="mut">'+won(T.floor_variable)+"</td></tr>"});
+  h+='</table><div class="note"><b>당일·전날 남으면</b> = 그날 방이 안 팔리고 남았을 때 실제로 내릴 가격이에요(경쟁사 중앙값 −7%와 정상가 −10% 중 낮은 값, 시장 최저가 아래로는 안 내림). 오늘·내일 날짜에만 실제 적용돼요. <b>정상 판매 최저가</b> = 평소 판매 시 최저 가격.</div><div class="note mut">손해 마지노선: 이 아래로 팔면 변동비도 못 건져요. 고정비(인건비·임대료)는 미포함. 실제로 이 가격에 팔지 않아요.</div>';
   // 경쟁사
   h+="<h3>경쟁사 (Booking.com 공개가)</h3><ul class='why'>";
   h+="<li><span>경쟁사 중앙값(보정) "+(f.comp_median_direct==null?"<span class='tag-a'>이 날은 직접 조회 없음 → 앞뒤 날짜로 보간</span>":"")+"</span><span class='eff'>"+won(f.comp_median_direct!=null?f.comp_median_direct:f.anchor)+"</span></li>";
-  h+="<li><span>RMS 시장 기준가 (A 기준, 면적·취사 보정)</span><span class='eff'>"+won(f.anchor)+"</span></li>";
+  h+="<li><span>시장 기준가 (A 기준, 면적·취사 보정)</span><span class='eff'>"+won(f.anchor)+"</span></li>";
   if(f.comp_min_norm!=null)h+="<li><span>시장 최저(보정)</span><span class='eff'>"+won(f.comp_min_norm)+"</span></li>";
   h+="<li><span>참고한 경쟁사</span><span class='eff'>직접 "+f.n_direct+" · 보간 "+f.n_interp+"곳</span></li></ul>";
   // 이유
@@ -155,11 +155,11 @@ function openDetail(i){
   if(f.m_lead!==1)li("판매까지 30일 이상 남음",f.m_lead);
   li("신규 오픈 할인 <span class='tag-a'>가정</span>",D.settings.launch_factor);
   h+="<li><span>자체 점유율 반영</span><span class='eff zero'>없음 (오픈 전)</span></li></ul>";
-  h+="<div class='note'>위 %는 RMS가 경쟁사 가격과 겹치지 않도록 줄여서 실제 반영한 값이에요. 요일·공휴일·계절·행사 계수는 모두 <b>가정</b>값이고 운영 데이터가 쌓이면 조정해요.</div>";
+  h+="<div class='note'>위 %는 추천가 프로그램이 경쟁사 가격과 겹치지 않도록 줄여서 실제 반영한 값이에요. 요일·공휴일·계절·행사 계수는 모두 <b>가정</b>값이고 운영 데이터가 쌓이면 조정해요.</div>";
   // 계산식
   h+="<h3>계산 (정상가, 반올림 전 추정)</h3><div class='note'>";
   TYPES.forEach(function(x){var T=typeById(x.id);
-    h+="<b class='c"+x.k+"'>"+x.name+"</b> "+won(f.anchor)+" × 타입 "+T.type_factor+" × 오픈 "+D.settings.launch_factor+" × 수요 "+f.demand_mult+" ≈ "+won(f.anchor*T.type_factor*D.settings.launch_factor*f.demand_mult)+" → RMS 정상가 "+won(T.regular[i])+"<br>"});
+    h+="<b class='c"+x.k+"'>"+x.name+"</b> "+won(f.anchor)+" × 타입 "+T.type_factor+" × 오픈 "+D.settings.launch_factor+" × 수요 "+f.demand_mult+" ≈ "+won(f.anchor*T.type_factor*D.settings.launch_factor*f.demand_mult)+" → 정상가 "+won(T.regular[i])+"<br>"});
   h+="타입 계수(B +3%, C +6%, D +10%)도 <b>가정</b>이에요.</div>";
   var s=$("#sheet");s.innerHTML=h;s.hidden=false;$("#sheetbg").hidden=false;s.scrollTop=0;
   $("#xx").onclick=closeSheet;
@@ -167,7 +167,7 @@ function openDetail(i){
 function closeSheet(){$("#sheet").hidden=true;$("#sheetbg").hidden=true}
 function renderPlan(){
   var P=$("#view-plan"),S=D.staffing,A=S.assumptions||{};
-  var h='<div class="card"><h3>30박 · 7박 요금 <span class="tag-a">추정</span></h3><div class="note">RMS 계산: 오늘 입실 기준 일별 추천가 합계에서 30박 −20%, 7박 −5% (둘 다 <b>가정</b>). 법인 월 요금은 우리가 <b>제안</b>한 시작가예요.</div><table><tr><th>타입</th><th>30박 (박당)</th><th>30박 합계</th><th>법인 월 제안</th></tr>';
+  var h='<div class="card"><h3>30박 · 7박 요금 <span class="tag-a">추정</span></h3><div class="note">추천가 프로그램 계산: 오늘 입실 기준 일별 추천가 합계에서 30박 −20%, 7박 −5% (둘 다 <b>가정</b>). 법인 월 요금은 우리가 <b>제안</b>한 시작가예요.</div><table><tr><th>타입</th><th>30박 (박당)</th><th>30박 합계</th><th>법인 월 제안</th></tr>';
   var rows=D.types.slice(),seenD1=null;
   rows.forEach(function(T){
     var cr=(A.corporate_rates||{})[T.id];
